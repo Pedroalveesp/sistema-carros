@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Loja de Carros</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>LOJA DE CARROS</h1>
+
+        <nav>
+            <a href="/">Início</a>
+
+            <a href="/?pagina=carros">Ver carros</a>
+
+            <% if (usuario) { %>
+
+                <a href="/?pagina=gerenciar-carros">Gerenciar carros</a>
+
+                <a href="/?pagina=cadastrar-carro">Cadastrar carro</a>
+
+                <a href="/logout">Sair</a>
+
+            <% } else { %>
+
+                <a href="/?pagina=cadastro">Cadastrar usuário</a>
+
+                <a href="/?pagina=login">Login</a>
+
+            <% } %>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <% if (mensagem) { %>
+            <div class="mensagem">
+                <p><%= mensagem %></p>
+            </div>
+        <% } %>
+
+
+        <!-- PÁGINA INICIAL -->
+
+        <% if (pagina === 'projects') { %>
+
+            <section>
+                <h2>Bem-vindo à Loja de Carros!</h2>
+
+                <p>Encontre os melhores veículos disponíveis.</p>
+
+                <a href="/?pagina=carros">Consultar veículos</a>
+
+                <% if (!usuario) { %>
+                    <p>Faça seu cadastro ou login para acessar todas as funcionalidades.</p>
+                <% } %>
+            </section>
+
+        <% } %>
+
+
+        <!-- CADASTRO DE USUÁRIO -->
+
+        <% if (pagina === 'cadastro') { %>
+
+            <section>
+                <h2>Cadastrar usuário</h2>
+
+                <form action="/cadastro" method="POST">
+
+                    <label>Nome:</label>
+                    <input type="text" name="Nome" placeholder="Digite seu nome" required>
+
+                    <label>Login:</label>
+                    <input type="text" name="Login" placeholder="Crie seu login" required>
+
+                    <label>Senha:</label>
+                    <input type="password" name="Senha" placeholder="Crie sua senha" required>
+
+                    <button type="submit">Cadastrar</button>
+
+                </form>
+
+                <p>Já possui uma conta?</p>
+
+                <a href="/?pagina=login">Faça login</a>
+            </section>
+
+        <% } %>
+
+
+        <!-- LOGIN -->
+
+        <% if (pagina === 'login') { %>
+
+            <section>
+                <h2>Login</h2>
+
+                <form action="/login" method="POST">
+
+                    <label>Login:</label>
+                    <input type="text" name="Login" placeholder="Digite seu login" required>
+
+                    <label>Senha:</label>
+                    <input type="password" name="Senha" placeholder="Digite sua senha" required>
+
+                    <button type="submit">Entrar</button>
+
+                </form>
+
+                <p>Ainda não possui uma conta?</p>
+
+                <a href="/?pagina=cadastro">Cadastre-se</a>
+            </section>
+
+        <% } %>
+
+
+        <!-- LISTAGEM DE CARROS -->
+
+        <% if (pagina === 'carros') { %>
+
+            <section>
+                <h2>Carros disponíveis</h2>
+
+                <% if (carros.length > 0) { %>
+
+                    <% carros.forEach(carro => { %>
+
+                        <div class="carro">
+
+                            <h3><%= carro.Marca %> <%= carro.Modelo %></h3>
+
+                            <p>Ano: <%= carro.Ano %></p>
+
+                            <p>Quantidade disponível: <%= carro.Qtde_disponivel %></p>
+
+                            <% if (carro.Qtde_disponivel > 0) { %>
+
+                                <% if (usuario) { %>
+
+                                    <form action="/vender-carro/<%= carro._id %>" method="POST">
+
+                                        <button type="submit">Vender carro</button>
+
+                                    </form>
+
+                                <% } else { %>
+
+                                    <a href="/?pagina=login">Faça login para vender</a>
+
+                                <% } %>
+
+                            <% } else { %>
+
+                                <p>ESGOTADO!</p>
+
+                            <% } %>
+
+                        </div>
+
+                    <% }) %>
+
+                <% } else { %>
+
+                    <p>Nenhum carro cadastrado no momento.</p>
+
+                <% } %>
+
+            </section>
+
+        <% } %>
+
+
+        <!-- CADASTRAR CARRO -->
+
+        <% if (pagina === 'cadastrar-carro') { %>
+
+            <section>
+
+                <h2>Cadastrar novo carro</h2>
+
+                <% if (usuario) { %>
+
+                    <form action="/cadastrar-carro" method="POST">
+
+                        <label>Marca:</label>
+                        <input type="text" name="Marca" required>
+
+                        <label>Modelo:</label>
+                        <input type="text" name="Modelo" required>
+
+                        <label>Ano:</label>
+                        <input type="number" name="Ano" required>
+
+                        <label>Quantidade disponível:</label>
+                        <input type="number" name="Qtde_disponivel" min="0" required>
+
+                        <button type="submit">Cadastrar carro</button>
+
+                    </form>
+
+                <% } else { %>
+
+                    <p>Você precisa fazer login para cadastrar carros.</p>
+
+                    <a href="/?pagina=login">Fazer login</a>
+
+                <% } %>
+
+            </section>
+
+        <% } %>
+
+
+        <!-- GERENCIAR CARROS -->
+
+        <% if (pagina === 'gerenciar-carros') { %>
+
+            <section>
+
+                <h2>Gerenciar veículos</h2>
+
+                <% if (usuario) { %>
+
+                    <a href="/?pagina=cadastrar-carro">Cadastrar novo carro</a>
+
+                    <% if (carros.length > 0) { %>
+
+                        <% carros.forEach(carro => { %>
+
+                            <div class="carro">
+
+                                <h3><%= carro.Marca %> <%= carro.Modelo %></h3>
+
+                                <form action="/editar-carro/<%= carro._id %>" method="POST">
+
+                                    <label>Marca:</label>
+                                    <input type="text" name="Marca" value="<%= carro.Marca %>" required>
+
+                                    <label>Modelo:</label>
+                                    <input type="text" name="Modelo" value="<%= carro.Modelo %>" required>
+
+                                    <label>Ano:</label>
+                                    <input type="number" name="Ano" value="<%= carro.Ano %>" required>
+
+                                    <label>Quantidade:</label>
+                                    <input type="number" name="Qtde_disponivel" value="<%= carro.Qtde_disponivel %>" min="0" required>
+
+                                    <button type="submit">Salvar alterações</button>
+
+                                </form>
+
+                                <form action="/excluir-carro/<%= carro._id %>" method="POST">
+
+                                    <button type="submit">Excluir carro</button>
+
+                                </form>
+
+                            </div>
+
+                        <% }) %>
+
+                    <% } else { %>
+
+                        <p>Nenhum veículo cadastrado.</p>
+
+                    <% } %>
+
+                <% } else { %>
+
+                    <p>Você precisa fazer login para gerenciar os veículos.</p>
+
+                    <a href="/?pagina=login">Fazer login</a>
+
+                <% } %>
+
+            </section>
+
+        <% } %>
+
+    </main>
+
+
+    <footer>
+        <p>Loja de Carros - Sistema de gerenciamento de veículos</p>
+    </footer>
+
+</body>
+
+</html>
